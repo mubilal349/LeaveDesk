@@ -10,6 +10,8 @@ import healthRoutes from "./routes/healthRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import employeeRoutes from "./routes/employeeRoutes.js";
 import departmentRoutes from "./routes/departmentRoutes.js";
+import leaveTypeRoutes from "./routes/leaveTypeRoutes.js";
+import leaveBalanceRoutes from "./routes/leaveBalanceRoutes.js";
 
 import notFoundMiddleware from "./middleware/notFoundMiddleware.js";
 import errorMiddleware from "./middleware/errorMiddleware.js";
@@ -46,6 +48,8 @@ app.use("/api/v1/health", healthRoutes);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/employees", employeeRoutes);
 app.use("/api/v1/departments", departmentRoutes);
+app.use("/api/v1/leave-types", leaveTypeRoutes);
+app.use("/api/v1/leave-balances", leaveBalanceRoutes);
 
 // Error handling
 app.use(notFoundMiddleware);

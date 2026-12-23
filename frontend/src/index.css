@@ -27,3 +27,165 @@ textarea {
   background: #c7d2fe;
   color: #312e81;
 }
+
+/* =========================================
+   LEAVEDESK THEME SYSTEM
+========================================= */
+
+html {
+  color-scheme: light;
+}
+
+html:has(.ld-dark) {
+  color-scheme: dark;
+}
+
+.ld-dark {
+  color-scheme: dark;
+}
+
+/* Main backgrounds */
+.ld-dark .bg-slate-50 {
+  background-color: #0b1020 !important;
+}
+
+.ld-dark .bg-white {
+  background-color: #151b30 !important;
+}
+
+.ld-dark .bg-slate-100 {
+  background-color: #252d45 !important;
+}
+
+/* Text colors */
+.ld-dark .text-slate-900,
+.ld-dark .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+
+.ld-dark .text-slate-700,
+.ld-dark .text-slate-600 {
+  color: #d1d9e8 !important;
+}
+
+.ld-dark .text-slate-500,
+.ld-dark .text-slate-400 {
+  color: #9ba9c4 !important;
+}
+
+/* Borders */
+.ld-dark .border-slate-200,
+.ld-dark .border-slate-100 {
+  border-color: #303a55 !important;
+}
+
+/* Table styling */
+.ld-dark thead.bg-slate-50 {
+  background-color: #1b233a !important;
+}
+
+.ld-dark .divide-slate-100 > :not(:last-child) {
+  border-color: #303a55 !important;
+}
+
+.ld-dark tbody tr:hover {
+  background-color: #1b233a !important;
+}
+
+/* Form controls */
+.ld-dark input:not([type="checkbox"]),
+.ld-dark select,
+.ld-dark textarea {
+  background-color: #151b30;
+  color: #f1f5f9;
+  border-color: #303a55;
+}
+
+.ld-dark input::placeholder,
+.ld-dark textarea::placeholder {
+  color: #8492ad;
+}
+
+/* Hover states */
+.ld-dark .hover\:bg-slate-50:hover,
+.ld-dark .hover\:bg-slate-100:hover {
+  background-color: #252d45 !important;
+}
+
+.ld-dark .hover\:text-slate-900:hover {
+  color: #ffffff !important;
+}
+
+/* Header */
+.ld-dark header {
+  background-color: rgb(21 27 48 / 95%) !important;
+  border-color: #303a55 !important;
+}
+
+/* Sidebar */
+.ld-dark aside {
+  background-color: #151b30 !important;
+  border-color: #303a55 !important;
+}
+
+/* Active navigation */
+.ld-dark .bg-indigo-50 {
+  background-color: #252c50 !important;
+}
+
+.ld-dark .text-indigo-700,
+.ld-dark .text-indigo-600 {
+  color: #a5b4fc !important;
+}
+
+/* Status colors */
+.ld-dark .bg-emerald-50 {
+  background-color: #123329 !important;
+}
+
+.ld-dark .text-emerald-700 {
+  color: #6ee7b7 !important;
+}
+
+.ld-dark .bg-amber-50 {
+  background-color: #3b2d16 !important;
+}
+
+.ld-dark .text-amber-700 {
+  color: #fcd34d !important;
+}
+
+.ld-dark .bg-red-50 {
+  background-color: #3b1824 !important;
+}
+
+.ld-dark .text-red-700,
+.ld-dark .text-red-600 {
+  color: #fca5a5 !important;
+}
+
+/* Modal */
+.ld-dark [role="dialog"] {
+  background-color: #151b30;
+  border-color: #303a55;
+}
+
+/* Cards and panels */
+.ld-dark .shadow-sm {
+  --tw-shadow-color: rgb(0 0 0 / 20%);
+}
+
+/* Smooth theme transitions */
+.ld-dark,
+.ld-dark header,
+.ld-dark aside,
+.ld-dark main,
+.ld-dark section,
+.ld-dark input,
+.ld-dark select,
+.ld-dark textarea {
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
