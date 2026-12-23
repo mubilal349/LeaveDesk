@@ -179,3 +179,172 @@ export const getEmployees = async (req, res, next) => {
     next(error);
   }
 };
+
+export const updateEmployeeRole = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { role } = req.validatedBody;
+
+    const employee = await prisma.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        role: true,
+        status: true,
+        managedDepartments: {
+          select: { id: true },
+        },
+      },
+    });
+
+    if (!employee) {
+      return res.status(404).json({
+        success: false,
+        message: "Employee not found.",
+      });
+    }
+
+    if (employee.id === req.employee.id) {
+      return res.status(400).json({
+        success: false,
+        message: "You cannot change your own role.",
+      });
+    }
+
+    if (
+      employee.role === "MANAGER" &&
+      role !== "MANAGER" &&
+      employee.managedDepartments.length > 0
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Reassign this employee's managed departments before changing their role.",
+      });
+    }
+
+    if (employee.role === "ADMIN" && role !== "ADMIN") {
+      const adminCount = await prisma.user.count({
+        where: {
+          role: "ADMIN",
+          status: "ACTIVE",
+        },
+      });
+
+      if (adminCount <= 1) {
+        return res.status(400).json({
+          success: false,
+          message: "You cannot remove the last active administrator.",
+        });
+      }
+    }
+
+    const updatedEmployee = await prisma.user.update({
+      where: { id },
+      data: { role },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        role: true,
+        status: true,
+        departmentId: true,
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Employee role updated successfully.",
+      data: { employee: updatedEmployee },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateEmployeeStatus = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.validatedBody;
+
+    const employee = await prisma.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        role: true,
+        status: true,
+        managedDepartments: {
+          select: { id: true },
+        },
+      },
+    });
+
+    if (!employee) {
+      return res.status(404).json({
+        success: false,
+        message: "Employee not found.",
+      });
+    }
+
+    if (employee.id === req.employee.id) {
+      return res.status(400).json({
+        success: false,
+        message: "You cannot change your own account status.",
+      });
+    }
+
+    if (
+      employee.status === "ACTIVE" &&
+      status === "INACTIVE" &&
+      employee.role === "ADMIN"
+    ) {
+      const adminCount = await prisma.user.count({
+        where: {
+          role: "ADMIN",
+          status: "ACTIVE",
+        },
+      });
+
+      if (adminCount <= 1) {
+        return res.status(400).json({
+          success: false,
+          message: "You cannot deactivate the last active administrator.",
+        });
+      }
+    }
+
+    if (
+      employee.status === "ACTIVE" &&
+      status === "INACTIVE" &&
+      employee.managedDepartments.length > 0
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Reassign this employee's managed departments before deactivating their account.",
+      });
+    }
+
+    const updatedEmployee = await prisma.user.update({
+      where: { id },
+      data: { status },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        role: true,
+        status: true,
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Employee account status updated successfully.",
+      data: { employee: updatedEmployee },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
