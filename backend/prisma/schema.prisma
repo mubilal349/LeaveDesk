@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -6,4 +5,185 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  EMPLOYEE
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum LeaveRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+// ==========================================
+// USER
+// ==========================================
+
+model User {
+  id          String     @id @default(cuid())
+  clerkUserId String     @unique
+  firstName   String
+  lastName    String
+  email       String     @unique
+  imageUrl    String?
+  role        UserRole   @default(EMPLOYEE)
+  status      UserStatus @default(ACTIVE)
+
+  departmentId String?
+  managerId    String?
+
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  manager User? @relation("UserManager", fields: [managerId], references: [id], onDelete: SetNull)
+
+  directReports User[] @relation("UserManager")
+
+  managedDepartments Department[] @relation("DepartmentManager")
+
+  leaveBalances LeaveBalance[]
+
+  leaveRequests LeaveRequest[] @relation("LeaveRequester")
+
+  reviewedRequests LeaveRequest[] @relation("LeaveReviewer")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([departmentId])
+  @@index([managerId])
+  @@index([role])
+  @@index([status])
+  @@map("users")
+}
+
+// ==========================================
+// DEPARTMENT
+// ==========================================
+
+model Department {
+  id   String @id @default(cuid())
+  name String
+  code String @unique
+
+  managerId String?
+
+  manager User? @relation("DepartmentManager", fields: [managerId], references: [id], onDelete: SetNull)
+
+  users User[]
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([managerId])
+  @@index([isActive])
+  @@map("departments")
+}
+
+// ==========================================
+// LEAVE TYPE
+// ==========================================
+
+model LeaveType {
+  id          String  @id @default(cuid())
+  name        String
+  code        String  @unique
+  description String?
+
+  defaultDays Decimal @db.Decimal(5, 2)
+
+  requiresAttachment Boolean @default(false)
+  isActive           Boolean @default(true)
+
+  leaveBalances LeaveBalance[]
+  leaveRequests LeaveRequest[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+  @@map("leave_types")
+}
+
+// ==========================================
+// LEAVE BALANCE
+// ==========================================
+
+model LeaveBalance {
+  id String @id @default(cuid())
+
+  userId      String
+  leaveTypeId String
+
+  year Int
+
+  entitledDays    Decimal @db.Decimal(5, 2)
+  carriedOverDays Decimal @default(0) @db.Decimal(5, 2)
+  usedDays        Decimal @default(0) @db.Decimal(5, 2)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  leaveType LeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, leaveTypeId, year])
+  @@index([year])
+  @@map("leave_balances")
+}
+
+// ==========================================
+// LEAVE REQUEST
+// ==========================================
+
+model LeaveRequest {
+  id String @id @default(cuid())
+
+  employeeId  String
+  leaveTypeId String
+
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+
+  totalDays Decimal @db.Decimal(5, 2)
+
+  reason String @db.Text
+
+  status LeaveRequestStatus @default(PENDING)
+
+  reviewerId String?
+  reviewedAt DateTime?
+  reviewNote String?   @db.Text
+
+  employee User @relation("LeaveRequester", fields: [employeeId], references: [id], onDelete: Restrict)
+
+  leaveType LeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
+
+  reviewer User? @relation("LeaveReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([employeeId])
+  @@index([leaveTypeId])
+  @@index([reviewerId])
+  @@index([status])
+  @@index([startDate, endDate])
+  @@map("leave_requests")
 }

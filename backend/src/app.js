@@ -2,20 +2,26 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
+import { clerkMiddleware } from "@clerk/express";
 
 import { env } from "./config/env.js";
-
 import healthRoutes from "./routes/healthRoutes.js";
-
+import authRoutes from "./routes/authRoutes.js";
 import notFoundMiddleware from "./middleware/notFoundMiddleware.js";
 import errorMiddleware from "./middleware/errorMiddleware.js";
 
 const app = express();
 
-// Security
+// Clerk authentication middleware
+app.use(
+  clerkMiddleware({
+    publishableKey: env.CLERK_PUBLISHABLE_KEY,
+    secretKey: env.CLERK_SECRET_KEY,
+  }),
+);
+
 app.use(helmet());
 
-// CORS
 app.use(
   cors({
     origin: env.CLIENT_URL,
@@ -23,22 +29,21 @@ app.use(
   }),
 );
 
-// Request parsing
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
 
-// Request logging
 if (env.NODE_ENV === "development") {
   app.use(morgan("dev"));
 }
 
-// API routes
+// Public routes
 app.use("/api/v1/health", healthRoutes);
 
-// 404 handler
-app.use(notFoundMiddleware);
+// Authentication routes
+app.use("/api/v1/auth", authRoutes);
 
-// Global error handler
+// Error handling
+app.use(notFoundMiddleware);
 app.use(errorMiddleware);
 
 export default app;
