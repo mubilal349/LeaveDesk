@@ -5,14 +5,17 @@ import morgan from "morgan";
 import { clerkMiddleware } from "@clerk/express";
 
 import { env } from "./config/env.js";
+
 import healthRoutes from "./routes/healthRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
+import employeeRoutes from "./routes/employeeRoutes.js";
+import departmentRoutes from "./routes/departmentRoutes.js";
+
 import notFoundMiddleware from "./middleware/notFoundMiddleware.js";
 import errorMiddleware from "./middleware/errorMiddleware.js";
 
 const app = express();
 
-// Clerk authentication middleware
 app.use(
   clerkMiddleware({
     publishableKey: env.CLERK_PUBLISHABLE_KEY,
@@ -39,8 +42,10 @@ if (env.NODE_ENV === "development") {
 // Public routes
 app.use("/api/v1/health", healthRoutes);
 
-// Authentication routes
+// Authenticated routes
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/employees", employeeRoutes);
+app.use("/api/v1/departments", departmentRoutes);
 
 // Error handling
 app.use(notFoundMiddleware);
